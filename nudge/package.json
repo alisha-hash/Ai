@@ -1,0 +1,23 @@
+{
+  "name": "nudge",
+  "version": "0.1.0",
+  "description": "A proactive personal assistant: asks what you are doing today, makes a short plan, and reminds you at the right times.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "icon": "node scripts/make-icon.js",
+    "site": "node website/server.js"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "dotenv": "^18.0.10",
+    "openai": "^7.74.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "private": true
+}

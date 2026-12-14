@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+
+# Secrets: copy .env.example to .env instead
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store

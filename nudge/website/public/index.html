@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nudge: make today make sense</title>
+    <meta
+      name="description"
+      content="Tell Nudge what's on your mind. It picks your top three, gives each one a first step, and nudges you when it's time. Free, no account."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true"></div>
+
+    <!-- ===================== NAV ===================== -->
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Nudge home">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span>Nudge</span>
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="#top" class="active">Home</a>
+        <a href="#how">How it works</a>
+        <a href="#example">Example</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#desktop">Desktop</a>
+      </nav>
+      <a class="btn btn-dark nav-cta" href="/app/">Try it free <span class="plus" aria-hidden="true">+</span></a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main id="top">
+      <!-- ===================== HERO ===================== -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="hero-tag"><span class="live-dot" aria-hidden="true"></span> Free in your browser · desktop app soon</p>
+          <h1 class="hero-title">
+            Make today
+            <span class="nowrap">make sense
+              <svg class="squiggle" viewBox="0 0 150 40" aria-hidden="true">
+                <path d="M4 26c14-18 30-22 44-8s26 16 40 2 30-14 44 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              </svg><span class="dot" aria-hidden="true"></span></span>
+          </h1>
+          <p class="hero-sub">
+            Tell Nudge what's on your mind, messy is fine.<br />
+            It picks your top three, gives each a first step, and nudges you when it's time.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-dark btn-lg" href="/app/">
+              Try Nudge free
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="play" href="#example">
+              <span class="play-circle" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span><span class="play-label">See a real example</span><span class="play-meta">messy note in, plan out</span></span>
+            </a>
+          </div>
+
+          <ul class="badges" aria-label="Highlights">
+            <li class="badge glass">
+              <span class="badge-top">Early access</span>
+              <strong>Free</strong>
+              <span class="badge-bottom">no card, no catch</span>
+            </li>
+            <li class="badge glass">
+              <span class="badge-top">Just open it</span>
+              <strong>No account</strong>
+              <span class="badge-bottom">no sign-up</span>
+            </li>
+            <li class="badge glass">
+              <span class="badge-top">Yours only</span>
+              <strong>Private</strong>
+              <span class="badge-bottom">plans stay on your device</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- The scene: a messy note goes in, the real Nudge panel shows the plan, a reminder pops up. -->
+        <div class="scene" aria-hidden="true">
+          <div class="slab"></div>
+          <div class="panel-glow"></div>
+
+          <div class="note">
+            <span class="tape"></span>
+            <p>reply Ada re invoice</p>
+            <p>deck for fri!!</p>
+            <p>dentist 2pm??</p>
+            <p>gym... maybe</p>
+            <p>groceries</p>
+          </div>
+
+          <svg class="scribble-arrow" viewBox="0 0 120 60">
+            <path d="M4 4c6 30 44 46 104 38" />
+            <path d="M97 32l12 10-13 8" />
+          </svg>
+
+          <div class="mock">
+            <div class="mock-top"><span>Monday</span><span class="mock-gear"></span></div>
+            <div class="mock-head">
+              <span class="mock-orb"></span>
+              <span><em>Hi Robin</em><strong>Here's your day</strong></span>
+            </div>
+            <div class="mock-task is-next">
+              <span class="mock-check"></span>
+              <span class="mock-body"><strong>Reply to Ada's email</strong><em>Start: open the thread</em></span>
+              <span class="mock-time">9:30</span>
+            </div>
+            <div class="mock-task">
+              <span class="mock-check"></span>
+              <span class="mock-body"><strong>Finish the deck</strong><em>Start: open slide 4</em></span>
+              <span class="mock-time">10:00</span>
+            </div>
+            <div class="mock-task">
+              <span class="mock-check"></span>
+              <span class="mock-body"><strong>Leave for the dentist</strong><em>Start: put your shoes on</em></span>
+              <span class="mock-time">1:30</span>
+            </div>
+            <p class="mock-later">Later · gym, groceries</p>
+            <div class="mock-pill"><span>Anything changed?</span><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="bubble"></div>
+        </div>
+
+        <aside class="next-card glass" aria-label="Example reminder">
+          <div class="next-orb" aria-hidden="true"></div>
+          <div>
+            <p class="next-title">Nudge · 9:30</p>
+            <p class="next-task">Reply to Ada's email</p>
+            <p class="next-meta">First step: open the thread</p>
+          </div>
+          <span class="next-actions" aria-hidden="true"><b>Done</b><b>10m</b></span>
+        </aside>
+      </section>
+
+      <!-- ===================== STRIP ===================== -->
+      <section class="strip" aria-label="What Nudge does">
+        <p class="strip-label">Built for real days</p>
+        <ul class="strip-items">
+          <li>Morning check-in</li>
+          <li>Top three only</li>
+          <li>Literal first steps</li>
+          <li>Reminders on time</li>
+          <li>Snooze anything</li>
+          <li>Local-first</li>
+        </ul>
+      </section>
+
+      <!-- ===================== HOW IT WORKS ===================== -->
+      <section class="section" id="how">
+        <p class="eyebrow center">How it works</p>
+        <h2 class="section-title">Three steps. About a minute.</h2>
+        <div class="steps">
+          <article class="step glass">
+            <span class="step-num">1</span>
+            <h3>Brain-dump</h3>
+            <p>Each morning Nudge asks what you're doing today. Type it however it comes out: half-sentences, typos, "maybe gym".</p>
+          </article>
+          <article class="step glass">
+            <span class="step-num">2</span>
+            <h3>Get your top three</h3>
+            <p>Nudge picks the three that matter most, gives each a realistic time and one tiny first step you can do right now. The rest waits under "Later".</p>
+          </article>
+          <article class="step glass">
+            <span class="step-num">3</span>
+            <h3>Get nudged</h3>
+            <p>At the right moment, Nudge reminds you, with the first step, so starting is easy. Busy? Snooze it for 10 minutes, 30 or an hour.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== EXAMPLE ===================== -->
+      <section class="section" id="example">
+        <p class="eyebrow center">A real example</p>
+        <h2 class="section-title">From "ugh" to a plan.</h2>
+        <div class="example">
+          <div class="example-in glass">
+            <p class="example-label">You type</p>
+            <p class="example-text">
+              "ugh ok so i need to reply to Ada's email about the contract, dentist at 2pm, finish the investor deck
+              (big one), maybe gym, fix portfolio someday"
+            </p>
+          </div>
+          <div class="example-arrow" aria-hidden="true">
+            <span class="arrow-orb"></span>
+          </div>
+          <div class="example-out">
+            <p class="example-label">Nudge gives you</p>
+            <ol class="plan">
+              <li class="glass">
+                <span class="plan-time">8:50</span>
+                <div><strong>Reply to Ada's email about the contract</strong><span>Start: Open Ada's email thread and draft one sentence · ~15 min</span></div>
+              </li>
+              <li class="glass">
+                <span class="plan-time">9:15</span>
+                <div><strong>Finish the investor deck</strong><span>Start: Open the deck and scroll to the first unfinished slide · ~2 h</span></div>
+              </li>
+              <li class="glass">
+                <span class="plan-time">13:30</span>
+                <div><strong>Get ready for the dentist at 2pm</strong><span>Start: Put your wallet and keys by the door · ~15 min</span></div>
+              </li>
+            </ol>
+            <p class="later"><strong>Later:</strong> maybe gym · fix portfolio someday</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PRIVACY ===================== -->
+      <section class="section" id="privacy">
+        <div class="split">
+          <div>
+            <p class="eyebrow">Privacy</p>
+            <h2 class="section-title left">Your day is your business.</h2>
+            <p class="lead">
+              Nudge keeps your plans on your device, not in our cloud. There's no account to create and nothing to sync.
+            </p>
+          </div>
+          <ul class="facts">
+            <li class="glass"><strong>Saved on your device</strong><span>In this browser for the web version, in one local file for the desktop app.</span></li>
+            <li class="glass"><strong>Sent once, to make the plan</strong><span>What you type goes through our server to an AI model, once. Our server doesn't keep it; the AI provider's own data policy applies.</span></li>
+            <li class="glass"><strong>No tracking</strong><span>No analytics, no ads, no telemetry.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== DESKTOP ===================== -->
+      <section class="section" id="desktop">
+        <div class="desktop glass">
+          <div class="desktop-copy">
+            <p class="eyebrow">Coming soon</p>
+            <h2 class="section-title left">Nudge for your desktop.</h2>
+            <p class="lead">
+              A small glowing bubble in the corner of your screen. Click it to plan, double-click to type. It reminds you
+              even when your browser is closed, and never steals focus from what you're doing.
+            </p>
+            <p class="small">For Windows and macOS. Until then, the free web version works today.</p>
+          </div>
+          <div class="desktop-visual" aria-hidden="true">
+            <div class="screen">
+              <div class="screen-window"><i></i><i></i><i></i></div>
+              <div class="screen-bubble"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CTA ===================== -->
+      <section class="cta">
+        <div class="cta-orb" aria-hidden="true"></div>
+        <h2>What are you doing today?</h2>
+        <p>Tell Nudge. It takes a minute, and it's free.</p>
+        <a class="btn btn-dark btn-lg" href="/app/">
+          Try Nudge free
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="brand" href="/"><span class="brand-orb" aria-hidden="true"></span><span>Nudge</span></a>
+      <p>Make today make sense. © <span id="year"></span> Nudge.</p>
+    </footer>
+
+    <script src="/main.js"></script>
+  </body>
+</html>

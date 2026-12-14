@@ -1,0 +1,5 @@
+# Dependencies and secrets: never commit these.
+node_modules/
+.env
+.env.*
+!.env.example

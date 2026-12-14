@@ -1,0 +1,122 @@
+/* Frames the desktop panel as a floating device on the website's pastel background. */
+@font-face {
+  font-family: "Outfit Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/outfit-latin-wght-normal.woff2) format("woff2-variations");
+}
+
+html {
+  height: auto;
+  min-height: 100%;
+  /* Giving html its own overflow keeps body's overflow:hidden on body, so the glow is clipped to the rounded corners. */
+  overflow-y: auto;
+  background:
+    radial-gradient(60% 50% at 15% 10%, #d9d2ff 0%, transparent 70%),
+    radial-gradient(50% 50% at 90% 20%, #ffd9c7 0%, transparent 70%),
+    radial-gradient(70% 60% at 50% 100%, #c9b8ff 0%, transparent 70%),
+    #efe9fb;
+}
+
+body {
+  height: min(780px, calc(100vh - 48px));
+  max-width: 420px;
+  margin: 24px auto;
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 40px 90px rgba(70, 50, 140, 0.35),
+    0 10px 30px rgba(70, 50, 140, 0.2);
+  font-family: "Outfit Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+/* No window to drag on the web. */
+.titlebar {
+  -webkit-app-region: no-drag;
+  padding-top: 18px;
+}
+
+.web-back {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 10;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #1c1630;
+  font: 600 14px/1 "Outfit Variable", system-ui, sans-serif;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+}
+
+.web-back:hover {
+  background: #fff;
+}
+
+/* Reminder toasts, inside the panel above the text box. */
+#web-toast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 100px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.web-toast-item {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(20, 40, 90, 0.92);
+  border: 1px solid rgba(120, 170, 255, 0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  animation: toast-in 0.3s ease;
+}
+
+.web-toast-item p {
+  margin: 4px 0 8px;
+  color: #c9d6ee;
+}
+
+.web-toast-item button {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 14px;
+  background: #fff;
+  color: #0a1630;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Phones: the panel is the whole screen. */
+@media (max-width: 520px) {
+  body {
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .web-back {
+    top: 12px;
+    left: auto;
+    right: 90px;
+    padding: 6px 12px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+}
