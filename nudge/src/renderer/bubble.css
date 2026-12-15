@@ -72,6 +72,75 @@ body {
   border: 1px solid rgba(170, 215, 255, 0.6);
 }
 
+/* ---------- focus timer ---------- */
+.ring,
+.mins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* clicks go to the orb */
+  display: none;
+}
+
+.ring {
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ring-track {
+  stroke: rgba(120, 170, 255, 0.25);
+}
+
+.ring-progress {
+  stroke: #6fb0ff;
+  stroke-linecap: round;
+  stroke-dasharray: 163.4; /* 2 * pi * 26 */
+  stroke-dashoffset: 163.4;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.mins {
+  z-index: 1;
+  display: none;
+  place-items: center;
+  color: #fff;
+  font: 700 12px/1 "Segoe UI", system-ui, sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+body.focusing .ring {
+  display: block;
+}
+
+body.focusing .mins {
+  display: grid;
+}
+
+body.focusing .bubble {
+  opacity: 1;
+}
+
+/* Round over: "keep going?" */
+body.checkin .ring-progress {
+  stroke: #ffc861;
+}
+
+body.checkin .bubble {
+  animation: ask 1.4s ease-in-out infinite;
+}
+
+@keyframes ask {
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 18px 4px rgba(255, 200, 97, 0.6);
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -79,7 +148,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble::before {
+  .bubble::before,
+  body.checkin .bubble {
     animation: none;
   }
 }

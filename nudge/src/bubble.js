@@ -1,4 +1,4 @@
-// The floating bubble: a 56x56 always-on-top circle that opens Nudge.
+// The floating bubble: a 56x56 always-on-top circle that opens Cue.
 //
 // It never takes focus: `focusable: false` (and on macOS a non-activating
 // "panel" window), shown with showInactive(). Clicking it opens the panel, and
@@ -65,7 +65,7 @@ function createBubble({ store, open, quit, onChange, onError }) {
     maximizable: false,
     fullscreenable: false,
     focusable: false, // never steal focus from the app you're in
-    acceptFirstMouse: true, // macOS: the first click works without activating Nudge
+    acceptFirstMouse: true, // macOS: the first click works without activating Cue
     ...(isMac ? { type: "panel" } : {}), // macOS: non-activating panel, never in the dock
     webPreferences: {
       preload: path.join(__dirname, "bubble-preload.js"),
@@ -84,6 +84,14 @@ function createBubble({ store, open, quit, onChange, onError }) {
   win.webContents.on("will-navigate", (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }))
   win.loadFile(path.join(__dirname, "renderer", "bubble.html"))
+  // The focus timer, drawn by the bubble page as a ring. Re-sent if the page reloads.
+  let focus = null
+  function setFocus(next) {
+    focus = next ?? null
+    if (!win.isDestroyed()) win.webContents.send("bubble:focus", focus)
+  }
+  win.webContents.on("did-finish-load", () => setFocus(focus))
+
   win.once("ready-to-show", () => {
     if (!isHidden()) win.showInactive()
     onChange()
@@ -123,7 +131,7 @@ function createBubble({ store, open, quit, onChange, onError }) {
     onChange()
   }
 
-  /** Called on Nudge's timer: bring the bubble back once its hour is up. */
+  /** Called on Cue's timer: bring the bubble back once its hour is up. */
   function refresh() {
     if (state.hiddenUntil && !isHidden()) show()
   }
@@ -154,7 +162,8 @@ function createBubble({ store, open, quit, onChange, onError }) {
     "bubble:open": fromBubble((focusInput) => open({ anchor: win.getBounds(), focusInput: focusInput === true })),
     "bubble:menu": fromBubble(() => {
       Menu.buildFromTemplate([
-        { label: "Open Nudge", click: () => open({ anchor: win.getBounds(), focusInput: false }) },
+        { label: "Open Cue", click: () => open({ anchor: win.getBounds(), focusInput: false }) },
+        { label: "Ignore log", click: () => open({ anchor: win.getBounds(), focusInput: false, view: "insights" }) },
         { label: "Hide bubble for 1 hour", click: hideForAnHour },
         { type: "separator" },
         { label: "Quit", click: quit },
@@ -186,6 +195,7 @@ function createBubble({ store, open, quit, onChange, onError }) {
     show,
     hideForAnHour,
     refresh,
+    setFocus,
   }
 }
 

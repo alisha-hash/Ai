@@ -460,6 +460,359 @@ body.thinking .orb-wrap {
   color: var(--muted);
 }
 
+/* ---------- web version: pin to screen ---------- */
+.popout {
+  margin: 0 0 12px;
+}
+
+.popout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  border: 1px solid rgba(140, 190, 255, 0.55);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, rgba(60, 110, 230, 0.75), rgba(90, 150, 255, 0.6));
+  box-shadow: 0 0 24px rgba(40, 110, 255, 0.3);
+  cursor: pointer;
+}
+
+.popout-btn:hover {
+  filter: brightness(1.1);
+}
+
+.popout-orb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(210, 230, 255, 0.9), transparent 40%),
+    radial-gradient(circle at 50% 50%, #0a1a52 40%, #2a5fd6 85%, #9cc4ff 100%);
+}
+
+.popout-hint {
+  margin: 6px 4px 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- a reminder waiting for an answer ---------- */
+.reminder {
+  margin: 0 0 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(61, 139, 255, 0.22), rgba(61, 139, 255, 0.08));
+  border: 1px solid rgba(110, 175, 255, 0.6);
+  box-shadow: 0 0 28px rgba(40, 110, 255, 0.25);
+}
+
+.reminder-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9cc4ff;
+}
+
+.reminder-title {
+  margin: 4px 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+  user-select: text;
+}
+
+.reminder-step {
+  margin: 0 0 12px;
+  color: #d5dbe6;
+  user-select: text;
+}
+
+.reminder-step .label {
+  color: var(--muted);
+}
+
+.reminder-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.reminder-btn {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.reminder-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.reminder-btn.primary {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.start-btn {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px;
+}
+
+/* ---------- "Start with me" ---------- */
+.focus {
+  margin: 0 0 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(61, 139, 255, 0.26), rgba(40, 80, 200, 0.1));
+  border: 1px solid rgba(120, 185, 255, 0.7);
+  box-shadow: 0 0 34px rgba(40, 110, 255, 0.3);
+}
+
+.focus-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9cc4ff;
+}
+
+.focus-title {
+  margin: 4px 0 2px;
+  font-size: 17px;
+  font-weight: 600;
+  user-select: text;
+}
+
+.focus-step {
+  margin: 0 0 12px;
+  color: #d5dbe6;
+  user-select: text;
+}
+
+.focus-step .label {
+  color: var(--muted);
+}
+
+.focus-clock-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.focus-clock {
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.focus-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.focus-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3d8bff, #8fc2ff);
+  transition: width 1s linear;
+}
+
+.focus-actions {
+  display: flex;
+  gap: 8px;
+}
+
+#focus-checkin {
+  flex-wrap: wrap;
+}
+
+#focus-checkin .primary {
+  flex-basis: 100%; /* "Keep going" gets its own row; Done and Stop share the next */
+}
+
+#focus-checkin .reminder-btn:not(.primary) {
+  flex: 1;
+}
+
+/* ---------- "Shrink it" ---------- */
+.shrink {
+  margin: 0 0 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 196, 92, 0.08);
+  border: 1px solid rgba(255, 200, 110, 0.45);
+}
+
+.shrink-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #f3d9a6;
+}
+
+.shrink-status {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+.shrink-title {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+  user-select: text;
+}
+
+.why-shrink {
+  margin-top: 10px;
+}
+
+.task-part {
+  margin: -4px 0 8px;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.task-flag-btn {
+  margin-left: 4px;
+  border: 1px solid rgba(255, 200, 110, 0.6);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font: inherit;
+  font-weight: 600;
+  color: #ffd99a;
+  background: transparent;
+  cursor: pointer;
+}
+
+.task-flag-btn:hover {
+  background: rgba(255, 200, 110, 0.15);
+}
+
+.task-start {
+  border: 1px solid rgba(110, 175, 255, 0.5);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: #9cc4ff;
+  background: transparent;
+  cursor: pointer;
+}
+
+.task-start:hover {
+  background: var(--blue-soft);
+}
+
+.task.done .task-start {
+  display: none;
+}
+
+/* The optional "why?" after a snooze or dismiss. */
+.why {
+  margin: 0 0 12px;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+}
+
+.why-label {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.why-optional {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.why-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.why-chip {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.why-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* "You've put this off 3 times…": a soft suggestion, not a warning. */
+.task-flag {
+  margin: -2px 0 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #f3d9a6;
+  background: rgba(255, 196, 92, 0.1);
+}
+
+/* ---------- ignore log summary ---------- */
+#view-insights .plan-headline {
+  margin: 14px 0 6px;
+}
+
+.insights-tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.insights-tasks li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--glass);
+  user-select: text;
+}
+
+.insights-tasks .count {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #9cc4ff;
+}
+
+.insights-line {
+  margin: 0;
+  color: #d5dbe6;
+}
+
 /* ---------- settings ---------- */
 #view-settings .plan-headline {
   margin: 14px 0 6px;
@@ -588,7 +941,7 @@ body.thinking .orb-wrap {
   cursor: default;
 }
 
-/* Waveform glyph; the bars move while Nudge is thinking. */
+/* Waveform glyph; the bars move while Cue is thinking. */
 .wave {
   display: flex;
   align-items: center;

@@ -1,10 +1,11 @@
-// Nudge website: the landing page, the free in-browser version (/app/), and
-// POST /api/plan, which makes plans with the same planner as the desktop app.
+// Cue website: the landing page, the free in-browser version (/app/),
+// POST /api/plan (makes plans with the same planner as the desktop app) and
+// POST /api/shrink ("Shrink it": a smaller version of a put-off task).
 // The LLM key stays here on the server; visitors never see it.
 //
 //   npm run site            -> http://localhost:4321
 //
-// Env (.env in the nudge folder): LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
+// Env (.env in the app folder, next to package.json): LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
 // Optional: PORT, PLANS_PER_IP (per 15 min, default 8), DAILY_PLAN_LIMIT (default 500),
 //           TRUST_PROXY=1 when running behind a proxy that sets X-Forwarded-For.
 const http = require("node:http")
@@ -45,9 +46,9 @@ function buildAppPage() {
   let html = fs.readFileSync(path.join(RENDERER, "index.html"), "utf8")
   const swaps = [
     ["connect-src 'none'", "connect-src 'self'"],
-    ["<title>Nudge</title>", "<title>Nudge: try it free</title>\n    <link rel=\"icon\" href=\"/favicon.svg\" />"],
+    ["<title>Cue</title>", "<title>Cue: try it free</title>\n    <link rel=\"icon\" href=\"/favicon.svg\" />"],
     [`<link rel="stylesheet" href="styles.css" />`, `<link rel="stylesheet" href="styles.css" />\n    <link rel="stylesheet" href="web.css" />`],
-    [`<script src="app.js"></script>`, `<script src="/lib/scheduler.js"></script>\n    <script src="web.js"></script>\n    <script src="app.js"></script>`],
+    [`<script src="app.js"></script>`, `<script src="/lib/scheduler.js"></script>\n    <script src="/lib/ignorelog.js"></script>\n    <script src="/lib/focus.js"></script>\n    <script src="web.js"></script>\n    <script src="app.js"></script>`],
   ]
   for (const [from, to] of swaps) {
     if (!html.includes(from)) throw new Error(`Can't build /app/: "${from}" is no longer in src/renderer/index.html`)
@@ -76,7 +77,7 @@ function createLimiter({ perIp, perDay, now = () => Date.now() }) {
         day = d
         today = 0
       }
-      if (today >= perDay) return "Nudge's free version is very busy today. Please try again tomorrow."
+      if (today >= perDay) return "Cue's free version is very busy today. Please try again tomorrow."
       const recent = (hits.get(ip) ?? []).filter((x) => t - x < WINDOW_MS)
       if (recent.length >= perIp) {
         hits.set(ip, recent)
@@ -166,16 +167,52 @@ function serveFile(res, file, { method, cache = "public, max-age=300", headers =
 /**
  * @param {object} o
  * @param {(args:{text:string, now:Date}) => Promise<object>} o.makePlan
+ * @param {(args:{task:{title:string, first_step:string, estimate_min:number}}) => Promise<object>} [o.shrinkTask]
  * @param {{perIp:number, perDay:number}} [o.limits]
  * @param {boolean} [o.trustProxy]
  */
-function createSiteServer({ makePlan, limits = { perIp: 8, perDay: 500 }, trustProxy = false, log = console }) {
+function createSiteServer({ makePlan, shrinkTask, limits = { perIp: 8, perDay: 500 }, trustProxy = false, log = console }) {
   const limiter = createLimiter(limits)
   const appPage = buildAppPage()
-  const schedulerJs = wrapForBrowser(path.join(ROOT, "src", "scheduler.js"), "NudgeScheduler")
+  // Pure modules shared with the desktop app, served to the browser as globals.
+  const libs = {
+    "/lib/scheduler.js": wrapForBrowser(path.join(ROOT, "src", "scheduler.js"), "CueScheduler"),
+    "/lib/ignorelog.js": wrapForBrowser(path.join(ROOT, "src", "ignorelog.js"), "CueIgnoreLog"),
+    "/lib/focus.js": wrapForBrowser(path.join(ROOT, "src", "focus.js"), "CueFocus"),
+  }
+
+  const clientIp = (req) => (trustProxy && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?"
+
+  /** POST /api/shrink: { task: { title, first_step, estimate_min } } -> { proposal }. Same limits as plans. */
+  async function handleShrink(req, res) {
+    let body
+    try {
+      body = JSON.parse(await readBody(req))
+    } catch (err) {
+      return sendJson(res, err.status || 400, { error: err.status ? err.message : "Send JSON." })
+    }
+    const t = body?.task
+    const title = typeof t?.title === "string" ? t.title.trim() : ""
+    if (!title || title.length > 200) return sendJson(res, 400, { error: "Send the task to shrink." })
+    const task = {
+      title,
+      first_step: typeof t.first_step === "string" ? t.first_step.slice(0, 300) : "",
+      estimate_min: Number.isFinite(Number(t.estimate_min)) ? Number(t.estimate_min) : 15,
+    }
+    const limited = limiter.take(clientIp(req))
+    if (limited) return sendJson(res, 429, { error: limited })
+    try {
+      // Like plans: the task text is used for this one request and never stored or logged.
+      return sendJson(res, 200, { proposal: await shrinkTask({ task }) })
+    } catch (err) {
+      if (err?.name === "PlannerError") return sendJson(res, 422, { error: err.message })
+      log.error(`[api/shrink] ${err?.message || err}`)
+      return sendJson(res, 500, { error: "Couldn't shrink it. Please try again." })
+    }
+  }
 
   async function handlePlan(req, res) {
-    const ip = (trustProxy && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?"
+    const ip = clientIp(req)
     let body
     try {
       body = JSON.parse(await readBody(req))
@@ -214,6 +251,14 @@ function createSiteServer({ makePlan, limits = { perIp: 8, perDay: 500 }, trustP
         if (!res.headersSent) sendJson(res, 500, { error: "Something went wrong." })
       })
     }
+    if (p === "/api/shrink") {
+      if (method !== "POST") return sendJson(res, 405, { error: "Use POST." })
+      if (!shrinkTask) return sendJson(res, 404, { error: "Not available." })
+      return handleShrink(req, res).catch((err) => {
+        log.error(`[api/shrink] ${err?.message || err}`)
+        if (!res.headersSent) sendJson(res, 500, { error: "Something went wrong." })
+      })
+    }
     if (method !== "GET" && method !== "HEAD") return send(res, 405, "Method not allowed")
 
     // The free in-browser version
@@ -221,8 +266,8 @@ function createSiteServer({ makePlan, limits = { perIp: 8, perDay: 500 }, trustP
     if (p === "/app/" || p === "/app/index.html")
       return send(res, 200, method === "HEAD" ? "" : appPage, { "Content-Type": TYPES[".html"], "Cache-Control": "no-cache" })
     if (p === "/app/styles.css" || p === "/app/app.js") return serveFile(res, path.join(RENDERER, path.basename(p)), { method, cache: "no-cache" })
-    if (p === "/app/web.js" || p === "/app/web.css") return serveFile(res, path.join(PUBLIC, "app", path.basename(p)), { method, cache: "no-cache" })
-    if (p === "/lib/scheduler.js") return send(res, 200, method === "HEAD" ? "" : schedulerJs, { "Content-Type": TYPES[".js"], "Cache-Control": "no-cache" })
+    if (p === "/app/web.js" || p === "/app/web.css" || p === "/app/popout.css") return serveFile(res, path.join(PUBLIC, "app", path.basename(p)), { method, cache: "no-cache" })
+    if (Object.hasOwn(libs, p)) return send(res, 200, method === "HEAD" ? "" : libs[p], { "Content-Type": TYPES[".js"], "Cache-Control": "no-cache" })
 
     // Self-hosted font
     if (p.startsWith("/fonts/")) {
@@ -243,7 +288,7 @@ module.exports = { createSiteServer, createLimiter, visitorNow, safeJoin }
 if (require.main === module) {
   const OpenAI = require("openai")
   const { loadConfig } = require("../src/config")
-  const { createPlan } = require("../src/planner")
+  const { createPlan, shrinkTask } = require("../src/planner")
 
   const config = loadConfig()
   if (config.missing.length) {
@@ -257,9 +302,13 @@ if (require.main === module) {
       if (!client) throw new Error("LLM is not configured")
       return createPlan({ client, model: config.model, text, now })
     },
+    shrinkTask: async ({ task }) => {
+      if (!client) throw new Error("LLM is not configured")
+      return shrinkTask({ client, model: config.model, task })
+    },
     limits: { perIp: intEnv("PLANS_PER_IP", 8), perDay: intEnv("DAILY_PLAN_LIMIT", 500) },
     trustProxy: process.env.TRUST_PROXY === "1",
   })
   const port = intEnv("PORT", 4321)
-  server.listen(port, () => console.log(`Nudge website: http://localhost:${port}`))
+  server.listen(port, () => console.log(`Cue website: http://localhost:${port}`))
 }

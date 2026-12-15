@@ -1,5 +1,6 @@
 {
-  "name": "nudge",
+  "name": "cue",
+  "productName": "Cue",
   "version": "0.1.0",
   "description": "A proactive personal assistant: asks what you are doing today, makes a short plan, and reminds you at the right times.",
   "main": "src/main.js",
@@ -7,17 +8,56 @@
     "start": "electron .",
     "test": "node --test test/",
     "icon": "node scripts/make-icon.js",
-    "site": "node website/server.js"
+    "site": "node website/server.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
   },
   "license": "UNLICENSED",
   "type": "commonjs",
+  "private": true,
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",
     "dotenv": "^18.0.10",
     "openai": "^7.74.0"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   },
-  "private": true
+  "build": {
+    "appId": "com.cue.app",
+    "productName": "Cue",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "!**/.env",
+      "!**/.env.*"
+    ],
+    "icon": "assets/icon.png",
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "Cue-Setup-${version}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    },
+    "dmg": {
+      "artifactName": "Cue-${version}.${ext}"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility",
+      "artifactName": "Cue-${version}.${ext}"
+    }
+  }
 }

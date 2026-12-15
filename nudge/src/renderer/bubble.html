@@ -6,11 +6,17 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
     />
-    <title>Nudge bubble</title>
+    <title>Cue bubble</title>
     <link rel="stylesheet" href="bubble.css" />
   </head>
   <body>
-    <button id="bubble" class="bubble" title="Nudge: click to open, double-click to type, right-click for options" aria-label="Open Nudge"></button>
+    <!-- Focus timer: a ring around the orb and the minutes left (only while focusing). -->
+    <svg class="ring" viewBox="0 0 56 56" aria-hidden="true">
+      <circle class="ring-track" cx="28" cy="28" r="26" />
+      <circle id="ring-progress" class="ring-progress" cx="28" cy="28" r="26" />
+    </svg>
+    <span id="mins" class="mins" aria-hidden="true"></span>
+    <button id="bubble" class="bubble" title="Cue: click to open, double-click to type, right-click for options" aria-label="Open Cue"></button>
     <script src="bubble.js"></script>
   </body>
 </html>

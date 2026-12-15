@@ -1,0 +1,159 @@
+/* The pinned window (web version's bubble): a small dark card with Cue's orb. */
+@font-face {
+  font-family: "Outfit Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/outfit-latin-wght-normal.woff2) format("woff2-variations");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  color: #f5f7fb;
+  font: 14px/1.4 "Outfit Variable", "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(120% 60% at 50% 120%, rgba(70, 130, 255, 0.55) 0%, rgba(20, 60, 180, 0.2) 50%, transparent 75%),
+    #04060c;
+  overflow: hidden;
+  user-select: none;
+}
+
+.pip {
+  display: flex;
+  gap: 14px;
+  height: 100%;
+  padding: 16px;
+}
+
+.orb {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(210, 230, 255, 0.85), transparent 38%),
+    radial-gradient(circle at 70% 72%, rgba(140, 100, 255, 0.8), transparent 55%),
+    radial-gradient(circle at 50% 50%, #0a1a52 40%, #2a5fd6 85%, #9cc4ff 100%);
+  box-shadow: 0 0 22px rgba(80, 140, 255, 0.55);
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9cc4ff;
+}
+
+.title {
+  margin: 2px 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step {
+  margin: 0 0 10px;
+  color: #c9d2e3;
+  font-size: 13px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.actions,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+button.primary {
+  border-color: #3d8bff;
+  background: #3d8bff;
+}
+
+.why-text {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.why-text span {
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #7d8597;
+}
+
+.chips button {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* A reminder is waiting: the orb pulses until it's answered. */
+.ringing .orb {
+  animation: ring 1.6s ease-in-out infinite;
+}
+
+.ringing .label {
+  color: #ffd27a;
+}
+
+@keyframes ring {
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 34px rgba(110, 170, 255, 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringing .orb {
+    animation: none;
+  }
+}
+
+/* "Start with me" is running: a calm green label with the countdown. */
+.focusing .label {
+  color: #7ee2a8;
+  font-variant-numeric: tabular-nums;
+}

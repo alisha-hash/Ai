@@ -19,14 +19,14 @@ el.addEventListener("pointermove", (e) => {
     if (Math.hypot(e.screenX - press.x, e.screenY - press.y) < DRAG_THRESHOLD) return
     press.dragging = true
     el.classList.add("dragging")
-    window.nudgeBubble.dragStart()
+    window.cueBubble.dragStart()
   }
   // One move message per frame is plenty.
   if (!movePending) {
     movePending = true
     requestAnimationFrame(() => {
       movePending = false
-      window.nudgeBubble.dragMove()
+      window.cueBubble.dragMove()
     })
   }
 })
@@ -35,7 +35,7 @@ function endPress(e) {
   if (!press) return
   if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId)
   if (press.dragging) {
-    window.nudgeBubble.dragEnd()
+    window.cueBubble.dragEnd()
     el.classList.remove("dragging")
     ignoreClicksUntil = Date.now() + 250
   }
@@ -46,16 +46,52 @@ el.addEventListener("pointercancel", endPress)
 
 el.addEventListener("click", (e) => {
   if (Date.now() < ignoreClicksUntil) return
-  if (e.detail <= 1) window.nudgeBubble.open(false) // the 2nd click of a double-click is handled below
+  if (e.detail <= 1) window.cueBubble.open(false) // the 2nd click of a double-click is handled below
 })
 el.addEventListener("dblclick", () => {
-  if (Date.now() >= ignoreClicksUntil) window.nudgeBubble.open(true)
+  if (Date.now() >= ignoreClicksUntil) window.cueBubble.open(true)
 })
 el.addEventListener("contextmenu", (e) => {
   e.preventDefault()
-  window.nudgeBubble.menu()
+  window.cueBubble.menu()
 })
 // Keyboard users (if the bubble is ever focused): Enter/Space open it.
 el.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") window.nudgeBubble.open(true)
+  if (e.key === "Enter" || e.key === " ") window.cueBubble.open(true)
+})
+
+// ---------- focus timer ("Start with me") ----------
+const progress = document.getElementById("ring-progress")
+const mins = document.getElementById("mins")
+const RING = 163.4
+const DEFAULT_TITLE = el.title
+let focus = null
+let focusTimer = null
+
+function drawFocus() {
+  document.body.classList.toggle("focusing", !!focus)
+  document.body.classList.toggle("checkin", focus?.phase === "checkin")
+  if (!focus) {
+    el.title = DEFAULT_TITLE
+    return
+  }
+  const start = Date.parse(focus.roundStartedAt)
+  const end = Date.parse(focus.endsAt)
+  const left = Math.max(0, end - Date.now())
+  const done = focus.phase === "checkin" ? 1 : Math.min(1, (Date.now() - start) / Math.max(1, end - start))
+  progress.style.strokeDashoffset = String(RING * (1 - done))
+  if (focus.phase === "checkin") {
+    mins.textContent = "?"
+    el.title = `Cue: time's up on "${focus.title}". Keep going?`
+  } else {
+    mins.textContent = left >= 60_000 ? `${Math.ceil(left / 60_000)}m` : `${Math.ceil(left / 1000)}s`
+    el.title = `Cue: ${Math.ceil(left / 60_000)} min left on "${focus.title}"`
+  }
+}
+
+window.cueBubble.onFocus((next) => {
+  focus = next
+  clearInterval(focusTimer)
+  if (focus) focusTimer = setInterval(drawFocus, 1000)
+  drawFocus()
 })

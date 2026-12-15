@@ -95,7 +95,9 @@ test("pages: landing, the free app (with the web bridge), and no path tricks", a
     const home = await fetch(`${site.base}/`)
     assert.equal(home.status, 200)
     assert.match(home.headers.get("content-security-policy"), /default-src 'self'/)
-    assert.match(await home.text(), /Make today/)
+    const homeHtml = await home.text()
+    assert.match(homeHtml, /Make today/)
+    assert.doesNotMatch(homeHtml, /Nudge/, "renamed to Cue")
 
     assert.equal((await fetch(`${site.base}/app`, { redirect: "manual" })).status, 301)
     const app = await (await fetch(`${site.base}/app/`)).text()
@@ -103,7 +105,14 @@ test("pages: landing, the free app (with the web bridge), and no path tricks", a
     assert.ok(app.indexOf("web.js") < app.indexOf('src="app.js"'), "web bridge loads before the panel script")
 
     const sched = await (await fetch(`${site.base}/lib/scheduler.js`)).text()
-    assert.match(sched, /window\.NudgeScheduler/)
+    assert.match(sched, /window\.CueScheduler/)
+    const ignoreLib = await (await fetch(`${site.base}/lib/ignorelog.js`)).text()
+    assert.match(ignoreLib, /window\.CueIgnoreLog/)
+    assert.ok(app.indexOf("/lib/ignorelog.js") < app.indexOf("web.js"), "the ignore-log library loads before the web bridge")
+    assert.match(await (await fetch(`${site.base}/lib/focus.js`)).text(), /window\.CueFocus/)
+    assert.ok(app.indexOf("/lib/focus.js") < app.indexOf("web.js"), "the focus library loads before the web bridge")
+    assert.match(app, /<title>Cue: try it free<\/title>/)
+    assert.equal((await fetch(`${site.base}/app/popout.css`)).status, 200, "the pinned window's styles")
     assert.equal((await fetch(`${site.base}/fonts/outfit-latin-wght-normal.woff2`)).status, 200)
 
     for (const p of ["/..%2f..%2f.env", "/%2e%2e/%2e%2e/.env", "/app/../../.env", "/fonts/..%2f..%2f..%2fpackage.json"]) {
@@ -135,4 +144,42 @@ test("visitorNow and safeJoin", () => {
   assert.equal(safeJoin("/srv/public", "../secret"), null)
   assert.equal(safeJoin("/srv/public", "%2e%2e/secret"), null)
   assert.ok(safeJoin("/srv/public", "styles.css"))
+})
+
+test("POST /api/shrink: validates, returns the proposal, shares the rate limit, explains planner errors", async () => {
+  const calls = []
+  const server = createSiteServer({
+    makePlan: async () => plan,
+    shrinkTask: async ({ task }) => {
+      calls.push(task)
+      if (task.title === "boom") throw new Error("secret upstream detail")
+      if (task.title === "empty") throw new PlannerError("There's no task to shrink.")
+      return { title: "Slide 4 title", first_step: "Open slide 4", estimate_min: 5 }
+    },
+    limits: { perIp: 3, perDay: 100 },
+    log: { error() {} },
+  })
+  await new Promise((r) => server.listen(0, "127.0.0.1", r))
+  const base = `http://127.0.0.1:${server.address().port}`
+  const shrink = (body) => fetch(`${base}/api/shrink`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  try {
+    assert.equal((await shrink({ task: { title: " " } })).status, 400)
+    assert.equal((await shrink({ task: { title: "x".repeat(201) } })).status, 400)
+    assert.equal(calls.length, 0)
+
+    const res = await shrink({ task: { title: "Finish the deck", first_step: "Open it", estimate_min: 90 } })
+    assert.equal(res.status, 200)
+    assert.equal((await res.json()).proposal.title, "Slide 4 title")
+    assert.deepEqual(calls[0], { title: "Finish the deck", first_step: "Open it", estimate_min: 90 })
+
+    const planned = await shrink({ task: { title: "empty" } })
+    assert.equal(planned.status, 422)
+    const boom = await shrink({ task: { title: "boom" } })
+    assert.equal(boom.status, 500)
+    assert.doesNotMatch(await boom.text(), /secret/)
+
+    assert.equal((await shrink({ task: { title: "one more" } })).status, 429)
+  } finally {
+    await new Promise((r) => server.close(r))
+  }
 })

@@ -1,4 +1,5 @@
-// Draws the tray icon (a glowing blue orb) as PNGs, no image tools needed.
+// Draws Cue's icon (a glowing blue orb) as PNGs, no image tools needed.
+// icon.png is 1024px: installers need at least 512px for macOS, 256px for Windows.
 // Run: npm run icon
 const fs = require("node:fs")
 const path = require("node:path")
@@ -60,5 +61,5 @@ const out = path.join(__dirname, "..", "assets")
 fs.mkdirSync(out, { recursive: true })
 fs.writeFileSync(path.join(out, "tray.png"), drawIcon(16))
 fs.writeFileSync(path.join(out, "tray@2x.png"), drawIcon(32))
-fs.writeFileSync(path.join(out, "icon.png"), drawIcon(256))
+fs.writeFileSync(path.join(out, "icon.png"), drawIcon(1024))
 console.log("Wrote assets/tray.png, tray@2x.png, icon.png")

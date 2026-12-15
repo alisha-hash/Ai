@@ -22,12 +22,12 @@ function dueAt(task, ref) {
 /**
  * Tasks whose reminder is due now. A reminder fires once per due time, only
  * within `graceMin` after it (so waking a laptop at 6pm doesn't fire the whole
- * morning at once), and never for tasks that are done.
+ * morning at once), and never for tasks that are done or being worked on right now (focus).
  */
 function dueTaskReminders(day, now = new Date(), graceMin = 15) {
   if (!day?.plan) return []
   return day.plan.tasks.filter((task) => {
-    if (task.done) return false
+    if (task.done || day.focus?.taskId === task.id) return false
     const at = dueAt(task, now)
     if (!at) return false
     const late = now - at
@@ -35,7 +35,7 @@ function dueTaskReminders(day, now = new Date(), graceMin = 15) {
   })
 }
 
-/** Should Nudge ask "what are you doing today?" now? Once a day, at or after check-in time. */
+/** Should Cue ask "what are you doing today?" now? Once a day, at or after check-in time. */
 function checkinDue(day, settings, now = new Date()) {
   if (day?.plan || day?.checkinPromptedAt) return false
   return now >= atTime(settings.checkinTime || "09:00", now)

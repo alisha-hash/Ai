@@ -152,3 +152,51 @@ test("buildMessages includes the current time and the rules", () => {
   assert.match(system.content, /Never invent tasks/)
   assert.match(user.content, /08:05/)
 })
+
+// ---------- "Shrink it" ----------
+const { normalizeShrink, shrinkTask, buildShrinkMessages } = require("../src/planner")
+const big = { title: "Finish the investor deck", first_step: "Open the deck", estimate_min: 120 }
+
+test("normalizeShrink keeps a small concrete piece and flags a big or vague one", () => {
+  const ok = normalizeShrink({ title: "Write slide 4's title", first_step: "Open slide 4 and type the title", estimate_min: 5 })
+  assert.deepEqual(ok.issues, [])
+  assert.equal(ok.task.estimate_min, 5)
+  const tooBig = normalizeShrink({ title: "x", first_step: "Open the file", estimate_min: 45 })
+  assert.equal(tooBig.task.estimate_min, 10)
+  assert.ok(tooBig.issues.some((i) => /10 or less/.test(i)))
+  const vague = normalizeShrink({ title: "x", first_step: "Plan the deck", estimate_min: 5 })
+  assert.ok(vague.issues.some((i) => /planning/.test(i)))
+  assert.equal(normalizeShrink({ title: "x", first_step: "Open it", estimate_min: "nope" }).task.estimate_min, 5)
+})
+
+test("shrinkTask returns the model's small piece in JSON mode", async () => {
+  const client = fakeClient(JSON.stringify({ title: "Title and one bullet for slide 4", first_step: "Open slide 4", estimate_min: 7 }))
+  const out = await shrinkTask({ client, model: "m", task: big })
+  assert.deepEqual(out, { title: "Title and one bullet for slide 4", first_step: "Open slide 4", estimate_min: 7 })
+  assert.equal(client.calls[0].response_format?.type, "json_object")
+  assert.match(JSON.stringify(buildShrinkMessages(big)), /investor deck/)
+})
+
+test("shrinkTask retries once on a bad reply, then falls back to the first 5 minutes", async () => {
+  const fixed = fakeClient("not json", JSON.stringify({ title: "Slide 4 title", first_step: "Open slide 4", estimate_min: 5 }))
+  assert.equal((await shrinkTask({ client: fixed, model: "m", task: big })).title, "Slide 4 title")
+  assert.equal(fixed.calls.length, 2)
+
+  const stuck = fakeClient("nope", "still nope")
+  const out = await shrinkTask({ client: stuck, model: "m", task: big })
+  assert.equal(stuck.calls.length, 2)
+  assert.equal(out.title, "First 5 minutes of: Finish the investor deck")
+  assert.equal(out.first_step, "Open the deck")
+  assert.equal(out.estimate_min, 5)
+})
+
+test("shrinkTask refuses an empty task without calling the model", async () => {
+  const client = fakeClient()
+  await assert.rejects(shrinkTask({ client, model: "m", task: { title: " " } }), PlannerError)
+  assert.equal(client.calls.length, 0)
+})
+
+test("normalizeShrink drops a '(~5 min)' the model tacks onto the title", () => {
+  assert.equal(normalizeShrink({ title: "Write slide 1 headline (~5 min)", first_step: "Open it", estimate_min: 5 }).task.title, "Write slide 1 headline")
+  assert.equal(normalizeShrink({ title: "Walk 10 min", first_step: "Put shoes on", estimate_min: 10 }).task.title, "Walk 10 min")
+})

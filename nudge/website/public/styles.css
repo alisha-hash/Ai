@@ -1,5 +1,5 @@
-/* Nudge website: soft lavender-to-peach sky, glass cards, a black pill CTA,
-   and a pastel scene built from CSS shapes around Nudge's glowing orb. */
+/* Cue website: soft lavender-to-peach sky, glass cards, a black pill CTA,
+   and a pastel scene built from CSS shapes around Cue's glowing orb. */
 
 @font-face {
   font-family: "Outfit Variable";
@@ -378,7 +378,7 @@ a {
 
 /* ---------- the scene ----------
    One story, made from the real product: a messy note goes in,
-   the Nudge panel shows the plan, the bubble waits on the desktop. */
+   the Cue panel shows the plan, the bubble waits on the desktop. */
 .scene {
   position: relative;
   min-height: 560px;
@@ -471,7 +471,7 @@ a {
   animation-delay: 1.5s;
 }
 
-/* The actual Nudge panel, as it looks in the app. */
+/* The actual Cue panel, as it looks in the app. */
 .mock {
   position: absolute;
   right: 56px;

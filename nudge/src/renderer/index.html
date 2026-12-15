@@ -6,7 +6,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Nudge</title>
+    <title>Cue</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -15,6 +15,9 @@
     <header class="titlebar">
       <span id="date" class="date"></span>
       <div class="titlebar-actions">
+        <button id="insights-btn" class="icon-btn" title="Ignore log" aria-label="Ignore log">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
         <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
@@ -30,7 +33,7 @@
         <div class="orb orb-md" aria-hidden="true"></div>
         <p class="hello">One setup step</p>
         <h1 class="headline small-headline">Connect an LLM</h1>
-        <p class="hint">Add these to your <code>.env</code> file, then restart Nudge:</p>
+        <p class="hint">Add these to your <code>.env</code> file, then restart Cue:</p>
         <ul id="config-missing" class="config-list"></ul>
         <p class="hint tiny" id="config-path"></p>
       </section>
@@ -52,6 +55,71 @@
             <h1 class="headline left plan-headline">Here's your day</h1>
           </div>
         </div>
+
+        <!-- Web version only: pin a small always-on-top window (the bubble) to the screen. -->
+        <div id="popout" class="popout" hidden>
+          <button id="popout-btn" class="popout-btn">
+            <span class="popout-orb" aria-hidden="true"></span> Pin Cue to my screen
+          </button>
+          <p id="popout-hint" class="popout-hint"></p>
+        </div>
+
+        <!-- "Start with me": a short timer on just the first step. -->
+        <div id="focus" class="focus" role="timer" hidden>
+          <p id="focus-label" class="focus-label">Just the first step</p>
+          <p id="focus-title" class="focus-title"></p>
+          <p class="focus-step"><span class="label">Start:</span> <span id="focus-step"></span></p>
+          <div class="focus-clock-row">
+            <span id="focus-clock" class="focus-clock">5:00</span>
+            <div class="focus-bar"><i id="focus-bar"></i></div>
+          </div>
+          <div id="focus-running" class="focus-actions">
+            <button id="focus-done" class="reminder-btn primary">Done</button>
+            <button id="focus-more" class="reminder-btn">+5 min</button>
+            <button id="focus-stop" class="reminder-btn">Stop</button>
+          </div>
+          <div id="focus-checkin" class="focus-actions" hidden>
+            <button id="focus-keep" class="reminder-btn primary">Keep going · 10 min</button>
+            <button id="focus-done-2" class="reminder-btn">Done</button>
+            <button id="focus-stop-2" class="reminder-btn">Stop here</button>
+          </div>
+        </div>
+
+        <!-- "Shrink it": a smaller version of a put-off task, shown before anything changes. -->
+        <div id="shrink" class="shrink" hidden>
+          <p class="shrink-label">Smaller version of <span id="shrink-from"></span></p>
+          <p id="shrink-status" class="shrink-status"></p>
+          <div id="shrink-proposal" hidden>
+            <p id="shrink-title" class="shrink-title"></p>
+            <p class="focus-step"><span class="label">Start:</span> <span id="shrink-step"></span></p>
+            <div class="reminder-actions">
+              <button id="shrink-use" class="reminder-btn primary">Use this</button>
+              <button id="shrink-keep" class="reminder-btn">Keep the original</button>
+            </div>
+          </div>
+          <button id="shrink-close" class="reminder-btn" hidden>OK</button>
+        </div>
+
+        <!-- A reminder that fired and is waiting for an answer. One tap each; none of them asks anything else. -->
+        <div id="reminder" class="reminder" role="status" hidden>
+          <p class="reminder-label">Reminder · <span id="reminder-time"></span></p>
+          <p id="reminder-title" class="reminder-title"></p>
+          <p class="reminder-step"><span class="label">Start:</span> <span id="reminder-step"></span></p>
+          <button id="reminder-start" class="reminder-btn primary start-btn">▶ Start with me · 5 min</button>
+          <div class="reminder-actions">
+            <button id="reminder-done" class="reminder-btn">Done</button>
+            <button id="reminder-snooze" class="reminder-btn">Snooze 10m</button>
+            <button id="reminder-dismiss" class="reminder-btn">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- After a snooze or dismiss: an optional reason. Ignore it and it goes away on its own. -->
+        <div id="why" class="why" hidden>
+          <p class="why-label"><span id="why-text">Why?</span> <span class="why-optional">Optional</span></p>
+          <div id="why-chips" class="why-chips"></div>
+          <button id="why-shrink" class="reminder-btn primary why-shrink" hidden>Shrink it</button>
+        </div>
+
         <ol id="task-list" class="tasks"></ol>
         <p id="plan-empty" class="hint left" hidden>
           I couldn't find anything to plan in that. Tell me what you'd like to get done today.
@@ -75,14 +143,32 @@
         </label>
         <label id="launch-at-login-field" class="field checkbox">
           <input id="launch-at-login" type="checkbox" />
-          <span>Launch Nudge when I log in</span>
+          <span>Launch Cue when I log in</span>
         </label>
         <p id="shortcut-hint" class="hint left tiny"></p>
         <p id="privacy-note" class="hint left tiny">
-          Everything stays on this computer in one JSON file. Only what you type to Nudge is sent to your LLM
+          Everything stays on this computer in one JSON file. Only what you type to Cue is sent to your LLM
           endpoint, to make the plan.
         </p>
         <button id="settings-done-btn" class="pill-btn">Done</button>
+      </section>
+
+      <!-- Ignore log summary -->
+      <section id="view-insights" class="view" hidden>
+        <h1 class="headline left plan-headline">What you put off</h1>
+        <p id="insights-empty" class="hint left">
+          Nothing yet. When you snooze or dismiss a reminder, it shows up here, so you can see what keeps slipping.
+        </p>
+        <div id="insights-body" hidden>
+          <h2 class="section-label">Most put off</h2>
+          <ol id="insights-tasks" class="insights-tasks"></ol>
+          <h2 class="section-label">Most common reason</h2>
+          <p id="insights-reason" class="insights-line"></p>
+          <h2 class="section-label">When</h2>
+          <p id="insights-when" class="insights-line"></p>
+          <p id="insights-note" class="hint left tiny"></p>
+        </div>
+        <button id="insights-done-btn" class="pill-btn">Done</button>
       </section>
     </main>
 
@@ -109,9 +195,12 @@
             <span class="task-time chip"></span>
           </div>
           <p class="task-step"><span class="label">Start:</span> <span class="step-text"></span></p>
+          <p class="task-part" hidden></p>
+          <div class="task-flag" hidden><span class="task-flag-text"></span> <button class="task-flag-btn">Shrink it</button></div>
           <div class="task-meta">
             <span class="task-estimate"></span>
             <span class="task-snoozed" hidden></span>
+            <button class="task-start" title="Start with me: 5 minutes on the first step">▶ Start</button>
             <span class="snooze-group"><span>Snooze</span></span>
           </div>
         </div>

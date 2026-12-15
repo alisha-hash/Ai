@@ -2,7 +2,7 @@
 //
 // Looked up in order (first value found wins):
 //   1. <app folder>/.env      (development: next to package.json)
-//   2. <user data>/.env       (installed app: e.g. %APPDATA%/nudge/.env)
+//   2. <user data>/.env       (installed app: e.g. %APPDATA%/Cue/.env)
 const path = require("node:path")
 const dotenv = require("dotenv")
 

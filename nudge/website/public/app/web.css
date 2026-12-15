@@ -55,51 +55,6 @@ body {
   background: #fff;
 }
 
-/* Reminder toasts, inside the panel above the text box. */
-#web-toast {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 100px;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.web-toast-item {
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: rgba(20, 40, 90, 0.92);
-  border: 1px solid rgba(120, 170, 255, 0.5);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  color: #fff;
-  animation: toast-in 0.3s ease;
-}
-
-.web-toast-item p {
-  margin: 4px 0 8px;
-  color: #c9d6ee;
-}
-
-.web-toast-item button {
-  border: 0;
-  border-radius: 999px;
-  padding: 4px 14px;
-  background: #fff;
-  color: #0a1630;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 /* Phones: the panel is the whole screen. */
 @media (max-width: 520px) {
   body {
